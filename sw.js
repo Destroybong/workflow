@@ -1,1 +1,107 @@
-const CACHE='mywork-v1.0.2';const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'}))))));self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('mywork-v')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith((async()=>{const c=await caches.open(CACHE);if(e.request.mode==='navigate')return (await c.match('./index.html'))||fetch(e.request);return (await c.match(e.request))||fetch(e.request)})())});
+/* WORKFLOW — change VERSION and the page marker for every release.
+ * Change icon filenames in the manifest, HTML and ICONS when artwork changes.
+ * Only WORKFLOW caches in this registration scope are managed here.
+ */
+const VERSION = '1.0.3';
+const SCOPE = self.registration.scope;
+const CACHE = 'mywork-v' + VERSION + '@' + SCOPE;
+const ICONS = ['icon-192-v1.0.3.png', 'icon-512-v1.0.3.png'];
+const ASSETS = ['index.html', 'manifest.webmanifest', ...ICONS];
+const url = file => new URL(file, SCOPE).href;
+const INDEX = url('index.html');
+
+async function refreshAssets() {
+  // Fetch every file first. Never empty the working cache before validating a
+  // complete, compatible release; failed/offline refresh leaves it usable.
+  const abort = new AbortController();
+  const timeout = setTimeout(() => abort.abort(), 20000);
+  try {
+    const responses = await Promise.all(ASSETS.map(async file => {
+      const response = await fetch(url(file), {cache:'reload', signal:abort.signal});
+      if (!response.ok) throw new Error(file + ': ' + response.status);
+      return response;
+    }));
+    const html = await responses[0].clone().text();
+    if (!html.includes('<meta name="workflow-version" content="' + VERSION + '">'))
+      throw new Error('A different release is being deployed.');
+    const manifest = await responses[1].clone().json();
+    if (!ICONS.every(icon => manifest.icons.some(entry => entry.src === icon)))
+      throw new Error('Icon version mismatch.');
+    // Require an actual image response, not a hosting error page.
+    if (responses.slice(2).some(r => !/^image\//i.test(r.headers.get('content-type') || '')))
+      throw new Error('Invalid icon response.');
+    const cache = await caches.open(CACHE);
+    await Promise.all(responses.map((response, index) => cache.put(url(ASSETS[index]), response)));
+    // Remove only surplus entries in this version after the refresh succeeded.
+    const allowed = new Set(ASSETS.map(url));
+    await Promise.all((await cache.keys()).filter(req => !allowed.has(req.url)).map(req => cache.delete(req)));
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+function isOlder(version) {
+  const own = VERSION.split('.').map(Number);
+  const other = version.split('.').map(Number);
+  for (let i = 0; i < own.length; i++) {
+    if (other[i] !== own[i]) return other[i] < own[i];
+  }
+  return false;
+}
+async function cleanupOldCaches() {
+  for (const name of await caches.keys()) {
+    if (name === CACHE) continue;
+    const version = name.match(/^mywork-v(\d+\.\d+\.\d+)(?:@|$)/)?.[1];
+    if (!version || !isOlder(version)) continue;
+    if (name.endsWith('@' + SCOPE)) {
+      // Activation may remove earlier releases; never remove a waiting/newer
+      // worker's cache during routine cache refresh.
+      await caches.delete(name);
+    } else if (/^mywork-v\d+\.\d+\.\d+$/.test(name)) {
+      const legacy = await caches.open(name);
+      if (await legacy.match(INDEX) || await legacy.match(SCOPE)) await caches.delete(name);
+    }
+  }
+}
+self.addEventListener('install', event => {
+  event.waitUntil(refreshAssets());
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    try { await cleanupOldCaches(); } catch (err) { console.warn('WORKFLOW cache cleanup', err); }
+    await self.clients.claim();
+  })());
+});
+let refreshing = null;
+self.addEventListener('message', event => {
+  if (event.data === 'SKIP_WAITING') {
+    event.waitUntil(self.skipWaiting());
+    return;
+  }
+  if (event.data?.type === 'WORKFLOW_VERSION') {
+    event.ports[0]?.postMessage({ok:true, version:VERSION});
+    return;
+  }
+  if (event.data?.type !== 'WORKFLOW_REFRESH_CACHE' || !event.ports[0]) return;
+  const port = event.ports[0];
+  if (!refreshing) refreshing = refreshAssets().then(() => cleanupOldCaches()).finally(() => { refreshing = null; });
+  event.waitUntil(refreshing.then(
+    () => port.postMessage({ok:true,version:VERSION}),
+    error => port.postMessage({ok:false,error:String(error.message || error)})
+  ));
+});
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET' || !req.url.startsWith(SCOPE)) return;
+  // Offline launch uses only the precached application shell. Do not intercept
+  // other websites, subpaths or arbitrary same-origin navigations.
+  const requestURL = new URL(req.url);
+  const path = requestURL.origin + requestURL.pathname;
+  const navigation = req.mode === 'navigate' && (path === SCOPE || path === INDEX);
+  const asset = ASSETS.some(file => url(file) === path);
+  if (!navigation && !asset) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const key = navigation ? INDEX : path;
+    return (await cache.match(key)) || fetch(req);
+  })());
+});

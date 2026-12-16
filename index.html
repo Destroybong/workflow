@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<meta name="workflow-version" content="1.0.3">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#D98068"><title>WORKFLOW | 업무 더블체킹</title>
 <style>
@@ -9,7 +10,7 @@
 @media(max-width:620px){.app{padding:20px 14px 42px}.categories{grid-template-columns:repeat(2,1fr);gap:10px}.category{padding:19px 10px}.stats{gap:8px}.stat{padding:13px}.num{font-size:23px}.today{font-size:11px}.task{padding:15px}.tasktop{align-items:center}}
 button.stat{text-align:center;color:var(--ink);transition:border-color .15s,transform .15s}button.stat:hover{border-color:var(--hoverline);transform:translateY(-2px)}button.stat:focus-visible{outline:2px solid var(--blue);outline-offset:3px}button.stat:active{transform:scale(.98)}
 .back.bottom-back{margin-top:20px;margin-bottom:0}
-.top-actions{position:relative}.settingsbtn{width:48px;height:48px;display:grid;place-items:center;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px}.settingsmenu{position:absolute;right:0;top:56px;width:230px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(20,32,55,.15);z-index:100;padding:8px}.settingsmenu[hidden]{display:none}.settingsheading{padding:9px 12px;color:var(--muted);font-size:12px;font-weight:700}.settingsmenu button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:var(--card);padding:13px 12px;color:var(--ink);font-weight:750;border-radius:6px}.settingsmenu button:hover{background:var(--bg)}.settingsmenu button>span:first-child{font-size:24px}.settingsmenu small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:4px}
+.top-actions{position:relative}.settingsbtn{width:48px;height:48px;display:grid;place-items:center;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px}.settingsmenu{position:absolute;right:0;top:56px;width:230px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(20,32,55,.15);z-index:100;padding:8px}.settingsmenu[hidden]{display:none}.settingsmenu{max-height:calc(100vh - 105px);max-height:calc(100dvh - 105px);overflow:auto}#pwaStatus{padding:9px 12px;font-size:11px;color:var(--muted);line-height:1.5;background:var(--bg);border-radius:8px;margin:4px 0}#pwaVersion{font-size:11px;text-align:center;color:var(--muted);padding:10px 4px 4px;border-top:1px solid var(--line)}#pwaBusy[hidden],#pwaUpdate[hidden]{display:none!important}#pwaBusy{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:rgba(0,0,0,.32);padding:20px}#pwaBusy>div{background:var(--card);color:var(--ink);box-shadow:var(--shadow);padding:20px 24px;border-radius:16px;text-align:center;font-weight:700;max-width:360px}.settingsheading{padding:9px 12px;color:var(--muted);font-size:12px;font-weight:700}.settingsmenu button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:var(--card);padding:13px 12px;color:var(--ink);font-weight:750;border-radius:6px}.settingsmenu button:hover{background:var(--bg)}.settingsmenu button>span:first-child{font-size:24px}.settingsmenu small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:4px}
 .schedule-registered{font-size:11px;color:var(--muted);margin-top:10px;padding-top:8px;border-top:1px solid #f2ded7;line-height:1.5}
 .calnav .calcurrent{width:auto;min-width:0;padding:0 9px;font-size:12px;white-space:nowrap;color:#a84330;background:#fff0e9;border:1px solid #f0c9bd;border-radius:10px;} .calnav{gap:6px;flex-wrap:wrap;}
 .taskprocess{display:grid;gap:5px;margin-top:12px}.processstep{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;min-width:0;color:var(--muted)}.processstep:not(:last-child)::after{content:'›';position:absolute;right:-6px;top:2px;color:var(--muted);font-size:15px}.processicon{display:grid;place-items:center;width:22px;height:22px;border:1px solid currentColor;border-radius:50%;font-size:13px;font-weight:800}.processname{font-size:12px;font-weight:700;overflow-wrap:anywhere;line-height:1.3}.processstatus{font-size:10px}.processdate{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.3;overflow-wrap:anywhere}.processstep.isdone{color:#16834d}.processstep.isdone .processicon{background:#16834d;color:white;border-color:#16834d}.processstep.isnext{color:#a66a12}.processstep.iswaiting{color:var(--muted)}
@@ -40,7 +41,7 @@ html[data-work-theme="4"]{--bg:#F8EDF0;--card:#FFFBFC;--ink:#65434E;--muted:#846
 .calblue{color:#5279b5}.calnav button:not(.calcurrent){background:var(--soft)}.schedulebox,.schedulebox .schedule-sticky-head,.schedule-time-row select{background:var(--card);color:var(--ink)}
 </style>
 <script>(function(){var previous=-1;try{var stored=localStorage.getItem('mywork_last_theme_v1');if(stored!==null)previous=Number(stored);}catch(e){}var choices=[0,1,2,3,4].filter(function(i){return i!==previous;});var selected=choices[Math.floor(Math.random()*choices.length)];document.documentElement.setAttribute('data-work-theme',String(selected));try{localStorage.setItem('mywork_last_theme_v1',String(selected));}catch(e){}var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=["#F5F1EB", "#EAF0E8", "#EDE4DA", "#EAF0F6", "#F8EDF0"][selected];})();</script>
-<meta name="apple-mobile-web-app-title" content="WORKFLOW"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><style>
+<meta name="apple-mobile-web-app-title" content="WORKFLOW"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192-v1.0.3.png"><link rel="apple-touch-icon" href="icon-192-v1.0.3.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><style>
 .step-spark{position:fixed;pointer-events:none;z-index:99999;border-radius:50%;animation:step-spark-out .52s ease-out forwards;transform:translate(-50%,-50%)}
 @keyframes step-spark-out{0%{opacity:1;transform:translate(-50%,-50%) scale(.5)} 35%{opacity:1} 100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.25)}}
 @keyframes step-pop{0%,100%{transform:scale(1)}45%{transform:scale(1.35)}}
@@ -48,7 +49,7 @@ html[data-work-theme="4"]{--bg:#F8EDF0;--card:#FFFBFC;--ink:#65434E;--muted:#846
 @media(prefers-reduced-motion:reduce){.step-spark,.step-pop{animation:none!important}}
 </style><style>#finalComplete{position:relative;display:flex;align-items:center;gap:12px;overflow:hidden;isolation:isolate}.finalThumb{display:inline-block;font-size:32px;line-height:1.3;flex-shrink:0}.finalCelebrating{animation:finalPanel .65s ease-out}.finalCelebrating .finalThumb{animation:finalThumb .85s cubic-bezier(.2,.8,.3,1.3)}.finalSpark{position:absolute;pointer-events:none;left:28px;top:50%;font-size:15px;color:#c79a32;animation:finalSpark .85s ease-out forwards;z-index:2}@keyframes finalPanel{0%,100%{transform:scale(1)}35%{transform:scale(1.018);box-shadow:0 0 20px #6cc99b55}}@keyframes finalThumb{0%{transform:scale(.5) rotate(-20deg)}45%{transform:scale(1.45) rotate(12deg)}75%{transform:scale(.95) rotate(-5deg)}100%{transform:scale(1)}}@keyframes finalSpark{0%{opacity:1;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}@media(prefers-reduced-motion:reduce){.finalCelebrating,.finalCelebrating .finalThumb,.finalSpark{animation:none}.finalSpark{display:none}}</style></head>
 <body><main class="app">
-<header class="top"><div><div class="brand">WORKFLOW</div><div class="sub">업무 더블체킹</div></div><div class="top-actions"><button class="settingsbtn" id="settingsBtn" aria-label="데이터 관리" aria-expanded="false" aria-controls="settingsMenu" onclick="toggleSettings()"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="m10 2-.6 2.5-2 .9-2.3-1.3-2.8 2.8 1.3 2.3-.9 2L.2 12l2.5.8.9 2-1.3 2.3 2.8 2.8 2.3-1.3 2 .9L10 22h4l.6-2.5 2-.9 2.3 1.3 2.8-2.8-1.3-2.3.9-2 2.5-.8-2.5-.8-.9-2 1.3-2.3-2.8-2.8-2.3 1.3-2-.9L14 2z"/></svg></button><div id="settingsMenu" class="settingsmenu" hidden><div class="settingsheading">데이터 관리</div><button onclick="toggleSettings(false);backupData()"><span aria-hidden="true">↓</span><span>파일 내보내기<small>업무 데이터 백업</small></span></button><button onclick="toggleSettings(false);$('restoreFile').click()"><span aria-hidden="true">↑</span><span>파일 가져오기<small>업무 데이터 복원</small></span></button></div><input id="restoreFile" type="file" accept=".json,application/json" onchange="restoreData(event)"></div></header><div class="today clockpanel"><div id="today"></div><div class="clockline"><span id="clockPeriod"></span><span id="clockTime"></span><span id="clockSeconds"></span></div></div>
+<header class="top"><div><div class="brand">WORKFLOW</div><div class="sub">업무 더블체킹</div></div><div class="top-actions"><button class="settingsbtn" id="settingsBtn" aria-label="설정" aria-expanded="false" aria-controls="settingsMenu" onclick="toggleSettings()"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="m10 2-.6 2.5-2 .9-2.3-1.3-2.8 2.8 1.3 2.3-.9 2L.2 12l2.5.8.9 2-1.3 2.3 2.8 2.8 2.3-1.3 2 .9L10 22h4l.6-2.5 2-.9 2.3 1.3 2.8-2.8-1.3-2.3.9-2 2.5-.8-2.5-.8-.9-2 1.3-2.3-2.8-2.8-2.3 1.3-2-.9L14 2z"/></svg></button><div id="settingsMenu" class="settingsmenu" hidden><div class="settingsheading">앱 관리</div><button id="pwaCheckBtn" type="button"><span aria-hidden="true">↻</span><span>업데이트 확인<small>최신 버전 확인 및 적용</small></span></button><button id="pwaCacheBtn" type="button"><span aria-hidden="true">◇</span><span>앱 캐시 초기화<small>업무 및 일정 데이터 유지</small></span></button><div id="pwaStatus" role="status" aria-live="polite">업데이트 확인 준비 중…</div><div class="settingsheading">데이터 관리</div><button onclick="toggleSettings(false);backupData()"><span aria-hidden="true">↓</span><span>파일 내보내기<small>업무 · 일정 데이터 백업</small></span></button><button onclick="toggleSettings(false);$('restoreFile').click()"><span aria-hidden="true">↑</span><span>파일 가져오기<small>업무 · 일정 데이터 복원</small></span></button><div id="pwaVersion"></div></div><input id="restoreFile" type="file" accept=".json,application/json" onchange="restoreData(event)"></div></header><div class="today clockpanel"><div id="today"></div><div class="clockline"><span id="clockPeriod"></span><span id="clockTime"></span><span id="clockSeconds"></span></div></div>
 <section id="home" class="view active">
 <h1 style="text-align:center">오늘의 업무</h1><p class="lead" style="text-align:center">놓친 업무가 없도록, 끝까지 확인하세요.</p>
 <div class="stats"><button type="button" class="stat" onclick="showList('all')"><div class="num" id="totalCount">0</div><small>전체 업무</small></button><button type="button" class="stat" onclick="showList('pending')"><div class="num" id="pendingCount" style="color:var(--red)">0</div><small>미완료</small></button><button type="button" class="stat" onclick="showList('done')"><div class="num" id="doneCount" style="color:var(--green)">0</div><small>완료</small></button></div>
@@ -82,7 +83,7 @@ function toggleSettings(force){const menu=$('settingsMenu');const open=typeof fo
 document.addEventListener('click',e=>{if(!e.target.closest('.top-actions'))toggleSettings(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settingsMenu').hidden){toggleSettings(false);$('settingsBtn').focus()}});
 function backupData(){const payload={app:'WORKFLOW',formatVersion:2,exportedAt:new Date().toISOString(),tasks,schedules};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='WORKFLOW_backup_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);alert('업무 데이터 백업 파일을 저장했습니다. 새 휴대폰으로 옮길 수 있도록 파일을 안전한 곳에 보관해 주세요.')}
 function validTasks(a){const ids=new Set();return Array.isArray(a)&&a.every(t=>t&&typeof t.id==='string'&&/^[a-zA-Z0-9_-]+$/.test(t.id)&&!ids.has(t.id)&&ids.add(t.id)&&Object.prototype.hasOwnProperty.call(stages,t.category)&&typeof t.name==='string'&&t.name.trim()&&typeof t.registeredAt==='string'&&(t.desc==null||typeof t.desc==='string')&&Array.isArray(t.steps)&&t.steps.length>0&&t.steps.every(v=>v&&typeof v.title==='string'&&typeof v.done==='boolean'&&(v.completedAt==null||typeof v.completedAt==='string'))&&(t.completedAt==null||typeof t.completedAt==='string')&&!!t.completedAt===t.steps.every(v=>v.done))}
-function restoreData(event){const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onerror=()=>{event.target.value='';alert('파일을 읽지 못했습니다.')};reader.onload=()=>{try{const data=JSON.parse(reader.result);const imported=Array.isArray(data)?data:data.tasks;const incoming=Array.isArray(data)?null:data.schedules;if(!validTasks(imported)||(incoming!=null&&!validSchedules(incoming)))throw new Error('format');if(!confirm('현재 업무 데이터를 교체할까요? 일정이 포함된 백업은 일정도 교체합니다.'))return;const nextSchedules=incoming??schedules;const tk='mywork_tasks_v1',sk='mywork_schedules_v1';const oldT=localStorage.getItem(tk),oldS=localStorage.getItem(sk);try{localStorage.setItem(tk,JSON.stringify(imported));if(incoming!=null)localStorage.setItem(sk,JSON.stringify(nextSchedules))}catch(e){try{if(oldT===null)localStorage.removeItem(tk);else localStorage.setItem(tk,oldT);if(oldS===null)localStorage.removeItem(sk);else localStorage.setItem(sk,oldS)}catch(rollback){alert('복원 및 원상복구에 실패했습니다. 기존 백업 파일을 보관해 주세요.');return}alert('저장 실패로 복원을 취소했습니다.');return}tasks=imported;schedules=nextSchedules;selectedTaskIds.clear();renderHome();show('home');alert('데이터 복원이 완료되었습니다.')}catch(e){alert('백업 파일 형식이 올바르지 않습니다. 기존 데이터는 변경하지 않았습니다.')}finally{event.target.value=''}};reader.readAsText(file)}
+function restoreData(event){const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onerror=()=>{event.target.value='';alert('파일을 읽지 못했습니다.');window.dispatchEvent(new Event('workflow-restore-finished'))};reader.onload=()=>{try{const data=JSON.parse(reader.result);const imported=Array.isArray(data)?data:data.tasks;const incoming=Array.isArray(data)?null:data.schedules;if(!validTasks(imported)||(incoming!=null&&!validSchedules(incoming)))throw new Error('format');if(!confirm('현재 업무 데이터를 교체할까요? 일정이 포함된 백업은 일정도 교체합니다.'))return;const nextSchedules=incoming??schedules;const tk='mywork_tasks_v1',sk='mywork_schedules_v1';const oldT=localStorage.getItem(tk),oldS=localStorage.getItem(sk);try{localStorage.setItem(tk,JSON.stringify(imported));if(incoming!=null)localStorage.setItem(sk,JSON.stringify(nextSchedules))}catch(e){try{if(oldT===null)localStorage.removeItem(tk);else localStorage.setItem(tk,oldT);if(oldS===null)localStorage.removeItem(sk);else localStorage.setItem(sk,oldS)}catch(rollback){alert('복원 및 원상복구에 실패했습니다. 기존 백업 파일을 보관해 주세요.');return}alert('저장 실패로 복원을 취소했습니다.');return}tasks=imported;schedules=nextSchedules;selectedTaskIds.clear();renderHome();show('home');alert('데이터 복원이 완료되었습니다.')}catch(e){alert('백업 파일 형식이 올바르지 않습니다. 기존 데이터는 변경하지 않았습니다.')}finally{event.target.value='';window.dispatchEvent(new Event('workflow-restore-finished'))}};reader.readAsText(file)}
 function dateTime(){const d=new Date();return {date:d.toLocaleDateString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit'}),stamp:d.toISOString()}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0)}
@@ -154,8 +155,247 @@ let birthdayYear;function birthdayConfetti(burst){$('birthdayConfetti').innerHTM
 function showBirthday(y){birthdayYear=y;$('birthdayCard').classList.remove('blown');$('blowCandles').disabled=false;$('blowCandles').textContent='🎂 촛불 끄고 소원 빌기';const n=new Date(),t=new Date(n.getFullYear(),10,28);const today=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());if(Date.UTC(t.getFullYear(),10,28)<today)t.setFullYear(t.getFullYear()+1);const days=Math.round((Date.UTC(t.getFullYear(),10,28)-today)/86400000);$('birthdayDday').textContent=days===0?'오늘은 승봉이의 생일!':'다음 생일까지 D-'+days;birthdayConfetti(false);$('birthdayModal').hidden=false}
 function closeBirthday(){$('birthdayModal').hidden=true;$('birthdayConfetti').innerHTML=''}
 $('birthdayClose').onclick=closeBirthday;$('birthdayModal').onclick=e=>{if(e.target===$('birthdayModal'))closeBirthday()};$('birthdaySchedule').onclick=()=>{closeBirthday();openSchedule(birthdayYear,10,28,true)};$('blowCandles').onclick=()=>{$('birthdayCard').classList.add('blown');$('blowCandles').textContent='🎉 소원이 이루어지길!';$('blowCandles').disabled=true;birthdayConfetti(true)};
-</script><div id="pwaUpdate" hidden style="position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:16px;right:16px;z-index:9999;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)"><strong>새로운 업데이트가 있어요!</strong><p>작성 중인 내용을 저장한 후 업데이트하세요.</p><button id="pwaApply" class="backupbtn">지금 업데이트</button> <button id="pwaLater" class="backupbtn">나중에</button></div><script>
-(()=>{const sub=document.querySelector('.sub');if(sub)sub.textContent+=' · V1.0.2';if(!('serviceWorker' in navigator))return;let refreshing=false, applying=false;const banner=document.getElementById('pwaUpdate');navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applying&&!refreshing){refreshing=true;location.reload()}});navigator.serviceWorker.register('./sw.js').then(reg=>{const show=()=>{if(reg.waiting&&navigator.serviceWorker.controller)banner.hidden=false};show();reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',show)});document.getElementById('pwaApply').onclick=()=>{if(reg.waiting){applying=true;reg.waiting.postMessage('SKIP_WAITING')}};document.getElementById('pwaLater').onclick=()=>banner.hidden=true;document.addEventListener('visibilitychange',()=>{if(!document.hidden){reg.update().catch(()=>{});show()}});reg.update().catch(()=>{})}).catch(console.warn)})();
+</script><div id="pwaUpdate" hidden style="position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:16px;right:16px;z-index:9999;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)" role="status"><strong>새로운 업데이트가 있어요!</strong><p id="pwaMessage">작성 중인 내용을 저장한 후 업데이트하세요.</p><button id="pwaApply" class="backupbtn">지금 업데이트</button> <button id="pwaLater" class="backupbtn">나중에</button></div><div id="pwaBusy" hidden role="alert" aria-live="assertive"><div id="pwaBusyText"></div></div><script>
+(() => {
+  const VERSION = document.querySelector('meta[name="workflow-version"]').content;
+  const sw = navigator.serviceWorker;
+  const sub = document.querySelector('.sub');
+  if (sub) sub.textContent += ' · V' + VERSION;
+  $('pwaVersion').textContent = 'WORKFLOW V' + VERSION;
+  const banner = $('pwaUpdate'), message = $('pwaMessage'), status = $('pwaStatus');
+  const busyOverlay = $('pwaBusy');
+  let registration = null, registrationPromise = null, checking = null;
+  let applying = false, resetting = false, reloading = false, reloadPending = false;
+  let postponed = false, restoreBusy = false, hadController = !!sw?.controller;
+  let lastAction = Date.now(), lastCheck = 0, readySince = 0, waitingWorker = null;
+  let activationTimeout = null;
+  const watched = new WeakSet();
+  const AUTO_IDLE = 7000;
+  const CHECK_INTERVAL = 5 * 60 * 1000;
+
+  function setStatus(text) { status.textContent = text; }
+  function busy(text) {
+    $('pwaBusyText').textContent = text || '';
+    busyOverlay.hidden = !text;
+    const main = document.querySelector('main.app');
+    if (main) main.inert = !!text;
+  }
+  function safeToReload() {
+    return !document.hidden && $('home').classList.contains('active')
+      && $('settingsMenu').hidden && $('scheduleModal').hidden && $('birthdayModal').hidden
+      && $('confirmModal').style.display !== 'flex' && !restoreBusy
+      && !document.activeElement?.matches('input, textarea, select, [contenteditable="true"]');
+  }
+  function noteAction() { lastAction = Date.now(); }
+  ['pointerdown','keydown','input','touchstart','wheel'].forEach(name =>
+    document.addEventListener(name, noteAction, {capture:true,passive:true}));
+  $('restoreFile').addEventListener('click', () => { restoreBusy = true; });
+  $('restoreFile').addEventListener('cancel', () => { restoreBusy = false; noteAction(); });
+  $('restoreFile').addEventListener('change', () => {
+    if (!$('restoreFile').files.length) restoreBusy = false;
+  });
+  window.addEventListener('workflow-restore-finished', () => { restoreBusy = false; noteAction(); });
+  function reload() {
+    if (reloading) return;
+    reloading = true;
+    busy('최신 화면을 불러오는 중…');
+    location.reload();
+  }
+  function deferUpdate() {
+    postponed = true;
+    banner.hidden = true;
+    setStatus('업데이트 보류 · 다시 확인하여 적용할 수 있어요.');
+  }
+  window.workflowDeferUpdate = deferUpdate;
+  function present(force = false) {
+    const worker = registration?.waiting;
+    if (worker && worker !== waitingWorker) {
+      waitingWorker = worker;
+      readySince = Date.now();
+    }
+    const pending = !!(worker && sw?.controller) || reloadPending;
+    if (!pending || applying || resetting) { banner.hidden = true; return false; }
+    message.textContent = postponed
+      ? '새 버전이 준비되었습니다. 지금 업데이트할 수 있어요.'
+      : safeToReload()
+        ? '메인 화면에서 잠시 대기하면 자동 적용됩니다.'
+        : '작성 중인 내용을 저장하고 메인으로 돌아오면 안전하게 적용됩니다.';
+    if (force || !postponed) banner.hidden = false;
+    return true;
+  }
+  function watch(worker) {
+    if (!worker || watched.has(worker)) return;
+    watched.add(worker);
+    worker.addEventListener('statechange', () => {
+      if (worker.state === 'installed' && sw.controller) {
+        setStatus('새 버전 다운로드 완료');
+        present();
+      } else if (worker.state === 'redundant' && !registration?.waiting && !applying) {
+        setStatus('업데이트를 받지 못했어요. 잠시 후 다시 확인해 주세요.');
+      }
+    });
+  }
+  async function getRegistration() {
+    if (!sw) throw new Error('서비스 워커 미지원');
+    if (registration) return registration;
+    if (!registrationPromise) {
+      // No HTTP cache for service worker update checks.
+      registrationPromise = sw.register('./sw.js', {updateViaCache:'none'}).then(reg => {
+        registration = reg;
+        watch(reg.installing);
+        reg.addEventListener('updatefound', () => {
+          setStatus('새 버전 다운로드 중…');
+          watch(reg.installing);
+        });
+        present();
+        return reg;
+      }).catch(error => { registrationPromise = null; throw error; });
+    }
+    return registrationPromise;
+  }
+  function settled(worker) {
+    if (!worker || !['installing','parsed'].includes(worker.state)) return Promise.resolve();
+    return new Promise(resolve => {
+      let timeout;
+      const done = () => { clearTimeout(timeout); worker.removeEventListener('statechange', change); resolve(); };
+      const change = () => { if (!['installing','parsed'].includes(worker.state)) done(); };
+      worker.addEventListener('statechange', change);
+      timeout = setTimeout(done, 22000);
+      change();
+    });
+  }
+  async function check(manual = false) {
+    if (!sw) { setStatus('이 실행 환경에서는 업데이트를 지원하지 않아요.'); return; }
+    if (!navigator.onLine) { setStatus('오프라인 · 연결되면 다시 확인해 주세요.'); return; }
+    if (applying || resetting) return;
+    if (checking) {
+      await checking;
+      if (manual) present(true);
+      return;
+    }
+    if (!manual && Date.now() - lastCheck < 30000) { present(); return; }
+    lastCheck = Date.now();
+    checking = (async () => {
+      setStatus('최신 버전 확인 중…');
+      try {
+        const reg = await getRegistration();
+        if (!reg.waiting) {
+          await reg.update();
+          const worker = reg.installing;
+          await settled(worker);
+          if (worker?.state === 'redundant' && !reg.waiting) throw new Error('새 버전 설치 실패');
+        }
+        if (present(manual)) setStatus('새 업데이트 준비 완료');
+        else if (reg.installing) setStatus('업데이트 다운로드 중…');
+        else if (!reg.active && !sw.controller) setStatus('앱 설치 준비 중…');
+        else setStatus('현재 최신 버전입니다.');
+      } catch (err) {
+        console.warn('WORKFLOW update check', err);
+        setStatus('업데이트 확인 실패 · 인터넷 연결 또는 배포 상태를 확인해 주세요.');
+      }
+    })();
+    try { await checking; } finally { checking = null; }
+  }
+  function applyUpdate(manual = false) {
+    if (applying || resetting || reloading) return;
+    if (manual) {
+      toggleSettings(false);
+      if (document.activeElement?.closest('#settingsMenu, #pwaUpdate')) document.activeElement.blur();
+    }
+    if (!safeToReload()) {
+      if (manual) alert('작성 중인 내용을 저장하고 메인 화면으로 돌아온 후 업데이트해 주세요.');
+      return;
+    }
+    if (reloadPending) { reload(); return; }
+    const worker = registration?.waiting;
+    if (!worker) { check(true); return; }
+    applying = true;
+    banner.hidden = true;
+    busy('새 버전을 적용하는 중…');
+    activationTimeout = setTimeout(() => {
+      applying = false; busy(''); present(true);
+      setStatus('적용이 지연되고 있어요. 다시 확인해 주세요.');
+    }, 20000);
+    try { worker.postMessage('SKIP_WAITING'); }
+    catch (err) { clearTimeout(activationTimeout); applying = false; busy(''); present(true); setStatus('적용 실패 · 다시 시도해 주세요.'); }
+  }
+  function askWorker(worker, data, timeoutMs = 26000) {
+    return new Promise((resolve,reject) => {
+      const channel = new MessageChannel();
+      const timeout = setTimeout(() => { channel.port1.close(); reject(new Error('응답 지연')); }, timeoutMs);
+      channel.port1.onmessage = event => {
+        clearTimeout(timeout); channel.port1.close();
+        if (event.data?.ok) resolve(event.data); else reject(new Error(event.data?.error || '응답 오류'));
+      };
+      try { worker.postMessage(data,[channel.port2]); }
+      catch (err) { clearTimeout(timeout); channel.port1.close(); reject(err); }
+    });
+  }
+  async function resetCache() {
+    if (applying || resetting || reloading) return;
+    if (!sw || !navigator.onLine) { alert('인터넷에 연결된 설치 앱이나 브라우저에서 다시 시도해 주세요.'); return; }
+    toggleSettings(false);
+    if (document.activeElement?.closest('#settingsMenu')) document.activeElement.blur();
+    if (!safeToReload()) { alert('작성 중인 내용을 저장하고 메인 화면으로 돌아온 후 실행해 주세요.'); return; }
+    if (!confirm('앱 파일만 새로 다운로드하고 캐시를 정리할까요?\n업무·일정과 백업 데이터는 삭제되지 않습니다. 인터넷 연결이 필요합니다.')) return;
+    resetting = true;
+    banner.hidden = true;
+    busy('앱 캐시를 안전하게 새로 받는 중…');
+    try {
+      const reg = await getRegistration();
+      if (!reg.waiting) { await reg.update(); await settled(reg.installing); }
+      if (reg.waiting || reloadPending) {
+        // Apply the complete new release instead of mixing its files into the
+        // old worker's cache.
+        resetting = false; busy(''); applyUpdate(true); return;
+      }
+      const controller = sw.controller;
+      if (!controller) throw new Error('앱 설치 준비 중');
+      const result = await askWorker(controller,{type:'WORKFLOW_REFRESH_CACHE'});
+      if (result.version !== VERSION) reloadPending = true;
+      setStatus('앱 캐시 초기화 완료 · 업무와 일정은 유지됩니다.');
+      resetting = false; busy('');
+      // A concurrently opened modal/another tab's activation must not lose drafts.
+      if (safeToReload()) reload(); else { reloadPending = true; present(true); }
+    } catch (err) {
+      console.warn('WORKFLOW cache refresh',err);
+      resetting = false; busy('');
+      setStatus('캐시 갱신 실패 · 기존 업무 및 일정은 유지됩니다.');
+      alert('앱 캐시를 새로 받지 못했습니다. 기존 업무와 일정은 삭제하지 않았습니다. 연결 또는 배포 상태를 확인하고 다시 시도해 주세요.');
+      present();
+    }
+  }
+  $('pwaCheckBtn').onclick = () => check(true);
+  $('pwaCacheBtn').onclick = resetCache;
+  $('pwaApply').onclick = () => { postponed = false; applyUpdate(true); };
+  $('pwaLater').onclick = deferUpdate;
+  if (!sw) { setStatus('이 실행 환경에서는 앱 업데이트를 지원하지 않아요.'); return; }
+  sw.addEventListener('controllerchange', () => {
+    const previous = hadController;
+    hadController = !!sw.controller;
+    if (!hadController) return;
+    if (applying) {
+      clearTimeout(activationTimeout); reload(); return;
+    }
+    if (previous) {
+      // Another app window may have applied the update; keep this window's
+      // unsaved form until it safely returns home.
+      reloadPending = true; readySince = Date.now(); present();
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { noteAction(); check(); }
+  });
+  window.addEventListener('online', () => { lastCheck = 0; check(); });
+  window.addEventListener('pageshow', () => { check(); });
+  setInterval(() => { if (!document.hidden) check(); }, CHECK_INTERVAL);
+  setInterval(() => {
+    if (applying || resetting || reloading || postponed || document.hidden) return;
+    if (!present()) return;
+    if (safeToReload() && Date.now() - Math.max(lastAction,readySince) >= AUTO_IDLE) applyUpdate();
+  }, 1000);
+  check();
+})();
 </script><script>
 (()=>{
 const originalShow=show, stack=[];let restoring=false;
@@ -170,7 +410,7 @@ window.addEventListener('popstate',()=>{
  if(!$('scheduleModal').hidden){closeSchedule();return}
  if(!$('birthdayModal').hidden){closeBirthday();return}
  if(!$('settingsMenu').hidden){toggleSettings(false);return}
- if(!$('pwaUpdate').hidden){$('pwaUpdate').hidden=true;return}
+ if(!$('pwaUpdate').hidden){window.workflowDeferUpdate();return}
  if(active()!=='home'){restoring=true;try{const target=stack.pop()||'home';if(target==='home')renderHome();if(target==='listView')renderList();originalShow(target)}finally{restoring=false}return}
  // At home remain in the app; OS home/app switcher remains available.
 });
