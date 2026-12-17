@@ -2,11 +2,11 @@
  * Change icon filenames in the manifest, HTML and ICONS when artwork changes.
  * Only WORKFLOW caches in this registration scope are managed here.
  */
-const VERSION = '1.0.3';
+const VERSION = '1.0.4';
 const SCOPE = self.registration.scope;
 const CACHE = 'mywork-v' + VERSION + '@' + SCOPE;
 const ICONS = ['icon-192-v1.0.3.png', 'icon-512-v1.0.3.png'];
-const ASSETS = ['index.html', 'manifest.webmanifest', ...ICONS];
+const ASSETS = ['index.html', 'manifest.webmanifest', ...ICONS, 'release.json'];
 const url = file => new URL(file, SCOPE).href;
 const INDEX = url('index.html');
 
@@ -28,8 +28,17 @@ async function refreshAssets() {
     if (!ICONS.every(icon => manifest.icons.some(entry => entry.src === icon)))
       throw new Error('Icon version mismatch.');
     // Require an actual image response, not a hosting error page.
-    if (responses.slice(2).some(r => !/^image\//i.test(r.headers.get('content-type') || '')))
+    if (responses.slice(2, 2 + ICONS.length).some(r => !/^image\//i.test(r.headers.get('content-type') || '')))
       throw new Error('Invalid icon response.');
+    const release = await responses[ASSETS.indexOf('release.json')].clone().json();
+    if (release.version !== VERSION || !['normal','reinstall'].includes(release.updateType) ||
+        typeof release.updateUrl !== 'string' || !Array.isArray(release.changes) || release.changes.some(x => typeof x !== 'string'))
+      throw new Error('Release metadata mismatch.');
+    const destination = new URL(release.updateUrl);
+    if (destination.protocol !== 'https:' || destination.username || destination.password) throw new Error('Invalid update URL.');
+    const match = html.match(/<script type="application\/json" id="workflowRelease">([\s\S]*?)<\/script>/);
+    if (!match || JSON.stringify(JSON.parse(match[1])) !== JSON.stringify(release))
+      throw new Error('Embedded release metadata mismatch.');
     const cache = await caches.open(CACHE);
     await Promise.all(responses.map((response, index) => cache.put(url(ASSETS[index]), response)));
     // Remove only surplus entries in this version after the refresh succeeded.
@@ -78,7 +87,14 @@ self.addEventListener('message', event => {
     return;
   }
   if (event.data?.type === 'WORKFLOW_VERSION') {
-    event.ports[0]?.postMessage({ok:true, version:VERSION});
+    const port = event.ports[0];
+    if (port) event.waitUntil((async()=>{
+      try {
+        const response = await (await caches.open(CACHE)).match(url('release.json'));
+        const release = response ? await response.json() : null;
+        port.postMessage({ok:true,version:VERSION,release});
+      } catch(error) { port.postMessage({ok:false,error:String(error.message || error)}); }
+    })());
     return;
   }
   if (event.data?.type !== 'WORKFLOW_REFRESH_CACHE' || !event.ports[0]) return;
@@ -97,7 +113,8 @@ self.addEventListener('fetch', event => {
   const requestURL = new URL(req.url);
   const path = requestURL.origin + requestURL.pathname;
   const navigation = req.mode === 'navigate' && (path === SCOPE || path === INDEX);
-  const asset = ASSETS.some(file => url(file) === path);
+  // Release checks always reach the network, not the cached release metadata.
+  const asset = ASSETS.some(file => file !== 'release.json' && url(file) === path);
   if (!navigation && !asset) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
