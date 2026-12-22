@@ -2,7 +2,7 @@
  * Change icon filenames in the manifest, HTML and ICONS when artwork changes.
  * Only WORKFLOW caches in this registration scope are managed here.
  */
-const VERSION = '1.0.4';
+const VERSION = '1.0.5';
 const SCOPE = self.registration.scope;
 const CACHE = 'mywork-v' + VERSION + '@' + SCOPE;
 const ICONS = ['icon-192-v1.0.3.png', 'icon-512-v1.0.3.png'];
@@ -120,5 +120,17 @@ self.addEventListener('fetch', event => {
     const cache = await caches.open(CACHE);
     const key = navigation ? INDEX : path;
     return (await cache.match(key)) || fetch(req);
+  })());
+});
+
+// Focus the installed app when a reminder notification is tapped.
+self.addEventListener('notificationclick',event=>{
+  if(!event.notification.data?.workflowReminder)return;
+  event.notification.close();
+  event.waitUntil((async()=>{
+    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const app=windows.find(c=>c.url.startsWith(SCOPE));
+    if(app&&app.focus){await app.focus();return}
+    if(self.clients.openWindow)await self.clients.openWindow(SCOPE);
   })());
 });
