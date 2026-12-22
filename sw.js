@@ -2,7 +2,7 @@
  * Change icon filenames in the manifest, HTML and ICONS when artwork changes.
  * Only WORKFLOW caches in this registration scope are managed here.
  */
-const VERSION = '1.0.5';
+const VERSION = '1.0.6';
 const SCOPE = self.registration.scope;
 const CACHE = 'mywork-v' + VERSION + '@' + SCOPE;
 const ICONS = ['icon-192-v1.0.3.png', 'icon-512-v1.0.3.png'];
